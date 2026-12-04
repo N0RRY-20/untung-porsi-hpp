@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowDown, Sparkles } from 'lucide-react'
 import { ContohResepCard } from '#/components/contoh-resep-card'
 import { contohResep } from '#/features/contoh/data'
@@ -29,6 +29,14 @@ function Home() {
             Tahu untung per porsi sebelum jualan.
           </h1>
           <p className="hero-subcopy">Contoh resep siap pakai. Tanpa login.</p>
+          <div className="hero-actions">
+            <Link to="/kalkulator" className="hero-action hero-action-primary">
+              Mulai hitung
+            </Link>
+            <Link to="/resep" className="hero-action hero-action-secondary">
+              Resep tersimpan
+            </Link>
+          </div>
         </div>
         <div className="hero-stamp" aria-hidden="true">
           <span className="stamp-spark">✳</span>
