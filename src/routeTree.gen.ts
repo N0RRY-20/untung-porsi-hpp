@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as KalkulatorRouteImport } from './routes/kalkulator'
+import { Route as ResepIndexRouteImport } from './routes/resep/index'
+import { Route as ResepBandingkanRouteImport } from './routes/resep/bandingkan'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,49 @@ const KalkulatorRoute = KalkulatorRouteImport.update({
   path: '/kalkulator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResepIndexRoute = ResepIndexRouteImport.update({
+  id: '/resep/',
+  path: '/resep/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResepBandingkanRoute = ResepBandingkanRouteImport.update({
+  id: '/resep/bandingkan',
+  path: '/resep/bandingkan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/kalkulator': typeof KalkulatorRoute
+  '/resep/bandingkan': typeof ResepBandingkanRoute
+  '/resep/': typeof ResepIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/kalkulator': typeof KalkulatorRoute
+  '/resep/bandingkan': typeof ResepBandingkanRoute
+  '/resep': typeof ResepIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/kalkulator': typeof KalkulatorRoute
+  '/resep/bandingkan': typeof ResepBandingkanRoute
+  '/resep/': typeof ResepIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/kalkulator'
+  fullPaths: '/' | '/kalkulator' | '/resep/bandingkan' | '/resep/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/kalkulator'
-  id: '__root__' | '/' | '/kalkulator'
+  to: '/' | '/kalkulator' | '/resep/bandingkan' | '/resep'
+  id: '__root__' | '/' | '/kalkulator' | '/resep/bandingkan' | '/resep/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   KalkulatorRoute: typeof KalkulatorRoute
+  ResepBandingkanRoute: typeof ResepBandingkanRoute
+  ResepIndexRoute: typeof ResepIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +85,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KalkulatorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resep/': {
+      id: '/resep/'
+      path: '/resep'
+      fullPath: '/resep/'
+      preLoaderRoute: typeof ResepIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resep/bandingkan': {
+      id: '/resep/bandingkan'
+      path: '/resep/bandingkan'
+      fullPath: '/resep/bandingkan'
+      preLoaderRoute: typeof ResepBandingkanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   KalkulatorRoute: KalkulatorRoute,
+  ResepBandingkanRoute: ResepBandingkanRoute,
+  ResepIndexRoute: ResepIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

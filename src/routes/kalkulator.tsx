@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -18,13 +18,20 @@ import {
   formatUnitPrice,
 } from '#/features/kalkulator/format'
 import { contohCroissant, contohEsKopi } from '#/features/kalkulator/contoh'
+import { formToPayload, resepToForm } from '#/features/resep/mapping'
+import { createResep, getResep, updateResep } from '#/features/resep/storage'
+import type { ResepDetail } from '#/features/resep/types'
 import type {
   CalculatorForm,
   IngredientInput,
   OtherCostInput,
 } from '#/features/kalkulator/types'
+import { KartuRingkasan } from '#/components/share/kartu-ringkasan'
 
 export const Route = createFileRoute('/kalkulator')({
+  validateSearch: (search: Record<string, unknown>) => ({
+    resep: typeof search.resep === 'string' ? search.resep : undefined,
+  }),
   head: () => ({
     meta: [
       {
@@ -79,8 +86,64 @@ function copyForm(form: CalculatorForm): CalculatorForm {
 
 function KalkulatorPage() {
   const [form, setForm] = useState<CalculatorForm>(createBlankForm)
+  const [loadedRecipe, setLoadedRecipe] = useState<ResepDetail | null>(null)
+  const [recipeLoadStatus, setRecipeLoadStatus] = useState<
+    'idle' | 'loading' | 'loaded' | 'error'
+  >('idle')
+  const [loadError, setLoadError] = useState<string | null>(null)
   const nextRowNumber = useRef(1)
+  const hydratedRecipeId = useRef<string | null | undefined>(undefined)
+  const justCreatedRecipeId = useRef<string | null>(null)
+  const [saveStatus, setSaveStatus] = useState<
+    'idle' | 'saving' | 'saved' | 'updated' | 'error'
+  >('idle')
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const { resep: recipeId } = Route.useSearch()
+  const navigate = useNavigate({ from: '/kalkulator' })
   const result = useMemo(() => calculate(form), [form])
+
+  useEffect(() => {
+    const requestedRecipeId = recipeId ?? null
+    if (hydratedRecipeId.current === requestedRecipeId) return
+    hydratedRecipeId.current = requestedRecipeId
+    setLoadedRecipe(null)
+    setLoadError(null)
+    setSaveError(null)
+
+    if (requestedRecipeId === null) {
+      setRecipeLoadStatus('idle')
+      setForm(createBlankForm())
+      setSaveStatus('idle')
+      return
+    }
+
+    setRecipeLoadStatus('loading')
+    try {
+      const detail = getResep(requestedRecipeId)
+      setRecipeLoadStatus('loaded')
+      if (!detail) {
+        setForm(createBlankForm())
+        setSaveStatus('idle')
+        return
+      }
+
+      setLoadedRecipe(detail)
+      setForm(resepToForm(detail))
+      setSaveStatus(
+        justCreatedRecipeId.current === requestedRecipeId ? 'saved' : 'idle',
+      )
+      if (justCreatedRecipeId.current === requestedRecipeId) {
+        justCreatedRecipeId.current = null
+      }
+    } catch (error) {
+      setRecipeLoadStatus('error')
+      setForm(createBlankForm())
+      setSaveStatus('idle')
+      setLoadError(
+        error instanceof Error ? error.message : 'Gagal memuat resep.',
+      )
+    }
+  }, [recipeId])
 
   function updateFormField<TField extends keyof CalculatorForm>(
     field: TField,
@@ -139,6 +202,41 @@ function KalkulatorPage() {
 
   function loadExample(example: CalculatorForm) {
     setForm(copyForm(example))
+  }
+
+  async function saveRecipe() {
+    if (result.hpp === null || saveStatus === 'saving') return
+    setSaveStatus('saving')
+    setSaveError(null)
+    try {
+      const payload = formToPayload(form)
+      const response = recipeId
+        ? updateResep(recipeId, payload)
+        : createResep(payload)
+      if (!response.ok) {
+        setSaveStatus('error')
+        setSaveError(response.message)
+        return
+      }
+
+      if (recipeId) {
+        setLoadedRecipe(getResep(recipeId))
+        setSaveStatus('updated')
+      } else {
+        justCreatedRecipeId.current = response.id
+        await navigate({
+          to: '/kalkulator',
+          search: { resep: response.id },
+          replace: true,
+        })
+        setSaveStatus('saved')
+      }
+    } catch (error) {
+      setSaveStatus('error')
+      setSaveError(
+        error instanceof Error ? error.message : 'Penyimpanan gagal.',
+      )
+    }
   }
 
   const completeIngredientCount = result.ingredients.filter(
@@ -240,6 +338,84 @@ function KalkulatorPage() {
               </button>
             </div>
           </div>
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card/90 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={() => void saveRecipe()}
+              disabled={
+                saveStatus === 'saving' ||
+                result.hpp === null ||
+                Boolean(
+                  recipeId &&
+                  (recipeLoadStatus !== 'loaded' ||
+                    loadedRecipe?.id !== recipeId),
+                )
+              }
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saveStatus === 'saving'
+                ? 'Menyimpan…'
+                : recipeId
+                  ? 'Simpan perubahan'
+                  : 'Simpan resep'}
+            </button>
+            <Link
+              to="/resep"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-5 text-sm font-bold text-foreground no-underline hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Resep tersimpan
+            </Link>
+          </div>
+          <div className="min-h-6 text-sm" aria-live="polite">
+            {saveStatus === 'saving' && (
+              <span className="font-semibold text-muted-foreground">
+                Menyimpan…
+              </span>
+            )}
+            {saveStatus === 'saved' && (
+              <span className="font-semibold text-emerald-700">Tersimpan</span>
+            )}
+            {saveStatus === 'updated' && (
+              <span className="font-semibold text-emerald-700">
+                Perubahan tersimpan
+              </span>
+            )}
+            {saveStatus === 'error' && (
+              <span className="font-semibold text-destructive" role="alert">
+                Gagal menyimpan, coba lagi.
+              </span>
+            )}
+            {recipeId && recipeLoadStatus === 'loading' && (
+              <span
+                className="font-semibold text-muted-foreground"
+                role="status"
+              >
+                Memuat resep…
+              </span>
+            )}
+            {recipeId && recipeLoadStatus === 'error' && loadError && (
+              <span className="font-semibold text-destructive" role="alert">
+                {loadError}
+              </span>
+            )}
+            {recipeId &&
+              recipeLoadStatus === 'loaded' &&
+              !loadError &&
+              loadedRecipe === null && (
+                <span className="font-semibold text-destructive" role="alert">
+                  Resep tidak ditemukan. Periksa tautan atau kembali ke resep
+                  tersimpan.
+                </span>
+              )}
+          </div>
+          {saveError && saveStatus === 'error' && (
+            <p className="text-xs text-destructive" role="alert">
+              {saveError}
+            </p>
+          )}
         </section>
 
         <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.8fr)] lg:gap-6">
@@ -654,6 +830,18 @@ function KalkulatorPage() {
                     Target saat ini {formatTargetMargin(result.targetMargin)}.
                   </p>
                 )}
+              </div>
+              <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                <KartuRingkasan
+                  recipeName={form.recipeName}
+                  servings={form.servings}
+                  hpp={result.hpp}
+                  salePrice={result.salePrice}
+                  profit={result.profit}
+                  margin={result.margin}
+                  targetMargin={result.targetMargin}
+                  recommendedPrice={result.recommendedPrice}
+                />
               </div>
             </section>
           </aside>
