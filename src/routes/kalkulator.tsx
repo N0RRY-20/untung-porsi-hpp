@@ -23,6 +23,7 @@ import type {
   IngredientInput,
   OtherCostInput,
 } from '#/features/kalkulator/types'
+import { KartuRingkasan } from '#/components/share/kartu-ringkasan'
 
 export const Route = createFileRoute('/kalkulator')({
   head: () => ({
@@ -654,6 +655,18 @@ function KalkulatorPage() {
                     Target saat ini {formatTargetMargin(result.targetMargin)}.
                   </p>
                 )}
+              </div>
+              <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                <KartuRingkasan
+                  recipeName={form.recipeName}
+                  servings={form.servings}
+                  hpp={result.hpp}
+                  salePrice={result.salePrice}
+                  profit={result.profit}
+                  margin={result.margin}
+                  targetMargin={result.targetMargin}
+                  recommendedPrice={result.recommendedPrice}
+                />
               </div>
             </section>
           </aside>
