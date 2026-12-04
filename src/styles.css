@@ -411,6 +411,7 @@ pre code {
 }
 
 .hero-action-primary:hover {
+  color: var(--foam);
   filter: brightness(0.94);
 }
 
