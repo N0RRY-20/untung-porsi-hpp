@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
+import { AppHeader } from '#/components/layout/app-header'
 import { MarginStatus } from '#/components/resep/margin-status'
 import { formatMargin, formatRupiah } from '#/features/kalkulator/format'
 import { getResep } from '#/features/resep/storage'
@@ -36,67 +37,70 @@ function ResepComparisonPage() {
   }, [a, b, reloadKey])
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-7 sm:px-6 sm:py-10">
-      <header>
-        <Link
-          to="/resep"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground no-underline hover:text-foreground"
-        >
-          ← Kembali ke resep
-        </Link>
-        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Bandingkan resep
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Lihat HPP, untung per porsi, dan margin berdampingan.
-        </p>
-      </header>
-
-      {error ? (
-        <section className="rounded-3xl border border-destructive/30 bg-card p-6 text-center">
-          <p className="text-sm font-semibold text-destructive" role="alert">
-            {error}
-          </p>
-          <button
-            type="button"
-            onClick={() => setReloadKey((current) => current + 1)}
-            className="mt-4 min-h-11 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground"
-          >
-            Coba lagi
-          </button>
-        </section>
-      ) : comparison === null ? (
-        <ComparisonSkeleton />
-      ) : !comparison.a || !comparison.b ? (
-        <section className="rounded-3xl border border-border bg-card p-6 text-center">
-          <h2 className="text-lg font-bold text-foreground">
-            Resep tidak ditemukan
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Salah satu resep mungkin sudah dihapus atau tautannya tidak valid.
-          </p>
+    <div className="min-h-screen text-foreground">
+      <AppHeader />
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-7 sm:px-6 sm:py-10">
+        <header>
           <Link
             to="/resep"
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground no-underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground no-underline hover:text-foreground"
           >
-            Kembali ke resep
+            ← Kembali ke resep
           </Link>
-        </section>
-      ) : (
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-          <ComparisonPanel
-            recipe={comparison.a}
-            other={comparison.b}
-            side="a"
-          />
-          <ComparisonPanel
-            recipe={comparison.b}
-            other={comparison.a}
-            side="b"
-          />
-        </div>
-      )}
-    </main>
+          <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Bandingkan resep
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Lihat HPP, untung per porsi, dan margin berdampingan.
+          </p>
+        </header>
+
+        {error ? (
+          <section className="rounded-3xl border border-destructive/30 bg-card p-6 text-center">
+            <p className="text-sm font-semibold text-destructive" role="alert">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((current) => current + 1)}
+              className="mt-4 min-h-11 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground"
+            >
+              Coba lagi
+            </button>
+          </section>
+        ) : comparison === null ? (
+          <ComparisonSkeleton />
+        ) : !comparison.a || !comparison.b ? (
+          <section className="rounded-3xl border border-border bg-card p-6 text-center">
+            <h2 className="text-lg font-bold text-foreground">
+              Resep tidak ditemukan
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Salah satu resep mungkin sudah dihapus atau tautannya tidak valid.
+            </p>
+            <Link
+              to="/resep"
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground no-underline"
+            >
+              Kembali ke resep
+            </Link>
+          </section>
+        ) : (
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+            <ComparisonPanel
+              recipe={comparison.a}
+              other={comparison.b}
+              side="a"
+            />
+            <ComparisonPanel
+              recipe={comparison.b}
+              other={comparison.a}
+              side="b"
+            />
+          </div>
+        )}
+      </main>
+    </div>
   )
 }
 

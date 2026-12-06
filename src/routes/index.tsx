@@ -36,6 +36,15 @@ function Home() {
             <Link to="/resep" className="hero-action hero-action-secondary">
               Resep tersimpan
             </Link>
+            <Link to="/asisten" className="hero-action hero-action-secondary">
+              Asisten AI
+            </Link>
+            <Link
+              to="/pengaturan-ai"
+              className="hero-action hero-action-secondary"
+            >
+              Pengaturan AI
+            </Link>
           </div>
         </div>
         <div className="hero-stamp" aria-hidden="true">

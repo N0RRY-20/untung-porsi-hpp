@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
-  ArrowLeft,
   CheckCircle2,
   Plus,
   Sparkles,
@@ -10,6 +9,12 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 
+import { KonsultanUntungPanel } from '#/components/ai/konsultan-untung-panel'
+import { ScanStrukPanel } from '#/components/ai/scan-struk-panel'
+import { SulapResepPanel } from '#/components/ai/sulap-resep-panel'
+import type { SulapDraftPayload } from '#/components/ai/sulap-resep-panel'
+import { AppHeader } from '#/components/layout/app-header'
+import type { UsulanBahanItem } from '#/features/ai/types'
 import { calculate } from '#/features/kalkulator/hitung'
 import {
   formatMargin,
@@ -29,8 +34,13 @@ import type {
 import { KartuRingkasan } from '#/components/share/kartu-ringkasan'
 
 export const Route = createFileRoute('/kalkulator')({
-  validateSearch: (search: Record<string, unknown>) => ({
-    resep: typeof search.resep === 'string' ? search.resep : undefined,
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { resep?: string; aksi?: 'sulap' } => ({
+    ...(typeof search.resep === 'string' && search.resep.length > 0
+      ? { resep: search.resep }
+      : {}),
+    ...(search.aksi === 'sulap' ? { aksi: 'sulap' as const } : {}),
   }),
   head: () => ({
     meta: [
@@ -98,7 +108,7 @@ function KalkulatorPage() {
     'idle' | 'saving' | 'saved' | 'updated' | 'error'
   >('idle')
   const [saveError, setSaveError] = useState<string | null>(null)
-  const { resep: recipeId } = Route.useSearch()
+  const { resep: recipeId, aksi } = Route.useSearch()
   const navigate = useNavigate({ from: '/kalkulator' })
   const result = useMemo(() => calculate(form), [form])
 
@@ -204,6 +214,96 @@ function KalkulatorPage() {
     setForm(copyForm(example))
   }
 
+  function applyScannedIngredients(selectedItems: UsulanBahanItem[]) {
+    const newRows: IngredientInput[] = selectedItems.map((item) => {
+      nextRowNumber.current += 1
+      return {
+        id: `bahan-${nextRowNumber.current}`,
+        name: item.nama,
+        usedAmount: item.dipakai,
+        usedUnit: item.satuanDipakai,
+        purchasePrice: item.hargaBeli,
+        purchaseAmount: item.jumlahBeli,
+        purchaseUnit: item.satuanBeli,
+      }
+    })
+
+    setForm((current) => {
+      const hasAnyFilled = current.ingredients.some((ingredient) =>
+        [
+          ingredient.name,
+          ingredient.usedAmount,
+          ingredient.purchasePrice,
+          ingredient.purchaseAmount,
+        ].some((value) => value.trim() !== ''),
+      )
+      return {
+        ...current,
+        ingredients: hasAnyFilled
+          ? [...current.ingredients, ...newRows]
+          : newRows,
+      }
+    })
+  }
+
+  function applySulapDraft(draft: SulapDraftPayload) {
+    const ingredients: IngredientInput[] = draft.bahan.map((item) => {
+      nextRowNumber.current += 1
+      return {
+        id: `bahan-${nextRowNumber.current}`,
+        name: item.nama,
+        usedAmount: item.dipakai,
+        usedUnit: item.satuanDipakai,
+        purchasePrice: item.hargaBeli,
+        purchaseAmount: item.jumlahBeli,
+        purchaseUnit: item.satuanBeli,
+      }
+    })
+    const otherCosts: OtherCostInput[] = draft.biayaLain.map((cost) => {
+      nextRowNumber.current += 1
+      return {
+        id: `biaya-${nextRowNumber.current}`,
+        name: cost.nama,
+        amountPerServing: cost.nominalPerPorsi,
+      }
+    })
+
+    if (recipeId) {
+      hydratedRecipeId.current = null
+      setLoadedRecipe(null)
+      setRecipeLoadStatus('idle')
+      void navigate({ to: '/kalkulator', search: {}, replace: true })
+    }
+
+    setSaveStatus('idle')
+    setSaveError(null)
+    setForm((current) => ({
+      ...current,
+      recipeName: draft.nama,
+      servings: draft.jumlahPorsi,
+      ingredients,
+      otherCosts,
+      salePrice: '',
+    }))
+  }
+
+  const hasExistingFormInput = useMemo(() => {
+    const hasNameOrPrice =
+      form.recipeName.trim() !== '' || form.salePrice.trim() !== ''
+    const hasIngredient = form.ingredients.some((ingredient) =>
+      [
+        ingredient.name,
+        ingredient.usedAmount,
+        ingredient.purchasePrice,
+        ingredient.purchaseAmount,
+      ].some((value) => value.trim() !== ''),
+    )
+    const hasOtherCost = form.otherCosts.some(
+      (cost) => cost.name.trim() !== '' || cost.amountPerServing.trim() !== '',
+    )
+    return hasNameOrPrice || hasIngredient || hasOtherCost
+  }, [form])
+
   async function saveRecipe() {
     if (result.hpp === null || saveStatus === 'saving') return
     setSaveStatus('saving')
@@ -284,23 +384,7 @@ function KalkulatorPage() {
 
   return (
     <div className="min-h-screen text-foreground">
-      <header className="border-b border-border/70 bg-background/75 backdrop-blur">
-        <div className="mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl pr-2 text-sm font-semibold text-muted-foreground no-underline hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            <span>Kembali</span>
-          </Link>
-          <Link
-            to="/"
-            className="rounded-xl text-base font-extrabold tracking-tight text-foreground no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Untung<span className="text-[var(--palm)]">Porsi</span>
-          </Link>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-7 sm:px-6 sm:py-10">
         <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -339,6 +423,12 @@ function KalkulatorPage() {
             </div>
           </div>
         </section>
+
+        <SulapResepPanel
+          defaultOpen={aksi === 'sulap'}
+          hasExistingFormInput={hasExistingFormInput}
+          onApplyDraft={applySulapDraft}
+        />
 
         <section className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card/90 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -588,6 +678,7 @@ function KalkulatorPage() {
                 <Plus aria-hidden="true" className="size-4" />
                 Tambah bahan
               </button>
+              <ScanStrukPanel onApplyItems={applyScannedIngredients} />
               <p className="mt-3 text-xs leading-5 text-muted-foreground">
                 Satuan yang tersedia: g, kg, ml, l, dan pcs. Satuan beli dan
                 dipakai harus satu keluarga.
@@ -831,6 +922,7 @@ function KalkulatorPage() {
                   </p>
                 )}
               </div>
+              <KonsultanUntungPanel form={form} result={result} />
               <div className="px-5 pb-5 sm:px-6 sm:pb-6">
                 <KartuRingkasan
                   recipeName={form.recipeName}
