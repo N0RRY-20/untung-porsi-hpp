@@ -1,10 +1,24 @@
 {
   "skills": {
+    "docs": {
+      "commit": "a7501eb0a2223b079076bd106c257803742b0e6c",
+      "computedHash": "474160c9cdb36fa6e4a330ce6a97071cc890542a6d10edb8054d66f3a540f125",
+      "skillPath": ".agents/skills/docs/SKILL.md",
+      "source": "TanStack/ai",
+      "sourceType": "github"
+    },
     "shadcn": {
       "commit": "a3ba5d44947e53034ac124f728e20b3b5b20e53f",
       "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
       "skillPath": "skills/shadcn/SKILL.md",
       "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "tanstack-ai": {
+      "commit": "a7501eb0a2223b079076bd106c257803742b0e6c",
+      "computedHash": "5b4850563e94779f56813a2951fe935d95c902fc40401e534f4e62719fac6424",
+      "skillPath": "skills/tanstack-ai/SKILL.md",
+      "source": "TanStack/ai",
       "sourceType": "github"
     }
   },

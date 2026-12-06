@@ -111,7 +111,7 @@ function writeStore(items: ResepDetail[]): void {
   } catch (error) {
     if (isQuotaExceeded(error)) {
       throw new Error(
-        'Penyimpanan browser penuh. Export resep sebagai cadangan atau hapus resep sebelum mencoba lagi.',
+        'Penyimpanan browser penuh. Hapus beberapa resep yang tidak diperlukan sebelum mencoba lagi.',
       )
     }
     if (error instanceof Error && error.message.startsWith('Penyimpanan')) {
@@ -185,17 +185,4 @@ export function deleteResep(id: string): { ok: boolean } {
   if (items.length === store.items.length) return { ok: false }
   writeStore(items)
   return { ok: true }
-}
-
-export function mergeResep(itemsToMerge: ResepDetail[]): void {
-  const store = readStore()
-  const merged = new Map(store.items.map((item) => [item.id, item]))
-
-  for (const item of itemsToMerge) {
-    const validItem = parseDetail(item)
-    if (!validItem) throw new Error('Ada resep cadangan yang tidak valid.')
-    merged.set(validItem.id, validItem)
-  }
-
-  writeStore([...merged.values()])
 }

@@ -10,18 +10,32 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AsistenRouteImport } from './routes/asisten'
 import { Route as KalkulatorRouteImport } from './routes/kalkulator'
+import { Route as PengaturanAiRouteImport } from './routes/pengaturan-ai'
 import { Route as ResepIndexRouteImport } from './routes/resep/index'
 import { Route as ResepBandingkanRouteImport } from './routes/resep/bandingkan'
+import { Route as ApiAiActionRouteImport } from './routes/api/ai/action'
+import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AsistenRoute = AsistenRouteImport.update({
+  id: '/asisten',
+  path: '/asisten',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KalkulatorRoute = KalkulatorRouteImport.update({
   id: '/kalkulator',
   path: '/kalkulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PengaturanAiRoute = PengaturanAiRouteImport.update({
+  id: '/pengaturan-ai',
+  path: '/pengaturan-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResepIndexRoute = ResepIndexRouteImport.update({
@@ -34,39 +48,90 @@ const ResepBandingkanRoute = ResepBandingkanRouteImport.update({
   path: '/resep/bandingkan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiActionRoute = ApiAiActionRouteImport.update({
+  id: '/api/ai/action',
+  path: '/api/ai/action',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiChatRoute = ApiAiChatRouteImport.update({
+  id: '/api/ai/chat',
+  path: '/api/ai/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/asisten': typeof AsistenRoute
   '/kalkulator': typeof KalkulatorRoute
+  '/pengaturan-ai': typeof PengaturanAiRoute
   '/resep/bandingkan': typeof ResepBandingkanRoute
   '/resep/': typeof ResepIndexRoute
+  '/api/ai/action': typeof ApiAiActionRoute
+  '/api/ai/chat': typeof ApiAiChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/asisten': typeof AsistenRoute
   '/kalkulator': typeof KalkulatorRoute
+  '/pengaturan-ai': typeof PengaturanAiRoute
   '/resep/bandingkan': typeof ResepBandingkanRoute
   '/resep': typeof ResepIndexRoute
+  '/api/ai/action': typeof ApiAiActionRoute
+  '/api/ai/chat': typeof ApiAiChatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/asisten': typeof AsistenRoute
   '/kalkulator': typeof KalkulatorRoute
+  '/pengaturan-ai': typeof PengaturanAiRoute
   '/resep/bandingkan': typeof ResepBandingkanRoute
   '/resep/': typeof ResepIndexRoute
+  '/api/ai/action': typeof ApiAiActionRoute
+  '/api/ai/chat': typeof ApiAiChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/kalkulator' | '/resep/bandingkan' | '/resep/'
+  fullPaths:
+    | '/'
+    | '/asisten'
+    | '/kalkulator'
+    | '/pengaturan-ai'
+    | '/resep/bandingkan'
+    | '/resep/'
+    | '/api/ai/action'
+    | '/api/ai/chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/kalkulator' | '/resep/bandingkan' | '/resep'
-  id: '__root__' | '/' | '/kalkulator' | '/resep/bandingkan' | '/resep/'
+  to:
+    | '/'
+    | '/asisten'
+    | '/kalkulator'
+    | '/pengaturan-ai'
+    | '/resep/bandingkan'
+    | '/resep'
+    | '/api/ai/action'
+    | '/api/ai/chat'
+  id:
+    | '__root__'
+    | '/'
+    | '/asisten'
+    | '/kalkulator'
+    | '/pengaturan-ai'
+    | '/resep/bandingkan'
+    | '/resep/'
+    | '/api/ai/action'
+    | '/api/ai/chat'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AsistenRoute: typeof AsistenRoute
   KalkulatorRoute: typeof KalkulatorRoute
+  PengaturanAiRoute: typeof PengaturanAiRoute
   ResepBandingkanRoute: typeof ResepBandingkanRoute
   ResepIndexRoute: typeof ResepIndexRoute
+  ApiAiActionRoute: typeof ApiAiActionRoute
+  ApiAiChatRoute: typeof ApiAiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,11 +143,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/asisten': {
+      id: '/asisten'
+      path: '/asisten'
+      fullPath: '/asisten'
+      preLoaderRoute: typeof AsistenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kalkulator': {
       id: '/kalkulator'
       path: '/kalkulator'
       fullPath: '/kalkulator'
       preLoaderRoute: typeof KalkulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pengaturan-ai': {
+      id: '/pengaturan-ai'
+      path: '/pengaturan-ai'
+      fullPath: '/pengaturan-ai'
+      preLoaderRoute: typeof PengaturanAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resep/': {
@@ -99,14 +178,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResepBandingkanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/action': {
+      id: '/api/ai/action'
+      path: '/api/ai/action'
+      fullPath: '/api/ai/action'
+      preLoaderRoute: typeof ApiAiActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/chat': {
+      id: '/api/ai/chat'
+      path: '/api/ai/chat'
+      fullPath: '/api/ai/chat'
+      preLoaderRoute: typeof ApiAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AsistenRoute: AsistenRoute,
   KalkulatorRoute: KalkulatorRoute,
+  PengaturanAiRoute: PengaturanAiRoute,
   ResepBandingkanRoute: ResepBandingkanRoute,
   ResepIndexRoute: ResepIndexRoute,
+  ApiAiActionRoute: ApiAiActionRoute,
+  ApiAiChatRoute: ApiAiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
